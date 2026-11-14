@@ -126,12 +126,6 @@ class MyOrgUnitViewSet(viewsets.ReadOnlyModelViewSet):
         return orgunits.filter(admin_groups__in=self.request.user.groups.all())
 
 
-class OrgUnitViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = OrgUnit.objects.all()
-    serializer_class = OrgUnitSerializer
-    permission_classes = [IsAuthenticated]
-
-
 @api_view(["GET"])
 def get_domains(request):  # noqa: ARG001
     api = DjangoPostfixDovecotAPI()

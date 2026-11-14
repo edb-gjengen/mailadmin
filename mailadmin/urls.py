@@ -6,7 +6,6 @@ from mailadmin.views import (
     AliasesView,
     MyOrgUnitViewSet,
     MyUserViewSet,
-    OrgUnitViewSet,
     get_domains,
     index,
     lists,
@@ -21,7 +20,6 @@ urlpatterns = [
 router = DefaultRouter()
 router.register(r"api/me", MyUserViewSet, basename="me")
 router.register(r"api/orgunits", MyOrgUnitViewSet, basename="ous")
-router.register(r"api/orgunits/all", OrgUnitViewSet, basename="allous")
 urlpatterns += router.urls
 
 urlpatterns += [

@@ -63,9 +63,7 @@ def test_orgunits_need_a_login(client, users):
     assert client.get("/api/orgunits/").status_code == 403
 
 
-def test_orgunits_all_is_shadowed_by_the_detail_route(api_as):
-    # api/orgunits/all is registered after api/orgunits, whose detail route takes "all"
-    # as a pk first. Nothing in the frontend calls it.
+def test_there_is_no_list_of_every_orgunit(api_as):
     assert api_as("root").get("/api/orgunits/all/").status_code == 404
 
 
@@ -97,7 +95,6 @@ def test_domains_asks_mxapi_for_the_configured_domain(api_as, mxapi):
     assert mxapi.calls[0].request.url.endswith(f"/domains/?name={DOMAIN}")
 
 
-def test_domains_needs_no_login(client, mxapi, db):
-    # get_domains has no permission class, and REST_FRAMEWORK sets no default
-    mxapi.get(f"{MXAPI}/domains/", json=[{"id": 3, "name": DOMAIN}])
-    assert client.get("/api/domains/").status_code == 200
+def test_domains_needs_a_login(client, mxapi, db):
+    assert client.get("/api/domains/").status_code == 403
+    assert len(mxapi.calls) == 0
