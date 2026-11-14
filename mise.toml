@@ -1,0 +1,37 @@
+[tools]
+python = "3.14"
+uv = "latest"
+node = "24"
+prek = "latest"
+
+[env]
+_.python.venv = { path = ".venv", create = false }
+
+[tasks.server]
+description = "Django on :8000; run frontend-watch beside it"
+run = "uv run manage.py runserver"
+
+[tasks.frontend-install]
+run = "npm ci"
+dir = "frontend"
+sources = ["package.json", "package-lock.json"]
+outputs = ["node_modules/.package-lock.json"]
+
+[tasks.frontend-watch]
+description = "Rebuild the frontend into mailadmin/static/mailadmin/dist on every change"
+depends = ["frontend-install"]
+run = "npm run watch"
+dir = "frontend"
+
+[tasks.frontend-build]
+depends = ["frontend-install"]
+run = "npm run build"
+dir = "frontend"
+
+[tasks.test]
+depends = ["frontend-install"]
+run = ["uv run pytest", "npm --prefix frontend test"]
+
+[tasks.lint]
+depends = ["frontend-install"]
+run = ["prek run --all-files", "npm --prefix frontend run lint", "npm --prefix frontend run format:check"]
