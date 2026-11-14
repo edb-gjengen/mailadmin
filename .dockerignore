@@ -1,0 +1,11 @@
+.git
+.venv
+venv
+**/node_modules
+**/__pycache__
+.coverage
+db.sqlite3
+local_settings.py
+mailadminsite/local_settings.py
+mailadmin/static/mailadmin/dist
+staticfiles
