@@ -108,9 +108,18 @@ def test_flags_follow_ldap_on_every_login(people, db):
     assert ola.is_staff is False
 
 
-def test_not_in_dns_aktiv_is_inactive(people, db):
-    # django-auth-ldap returns the user without checking is_active; the login form refuses it
-    assert authenticate(username="passiv", password="pw").is_active is False
+def test_not_in_dns_aktiv_cannot_log_in(people, db):
+    assert authenticate(username="passiv", password="pw") is None
+    assert authenticate(username="passiv@example.org", password="pw") is None
+    # The user is still created, inactive, as django-auth-ldap does
+    assert User.objects.get(username="passiv").is_active is False
+
+
+def test_session_of_a_user_made_inactive_ends(people, client, db):
+    assert client.login(username="kari", password="pw")
+    assert client.get("/lists/").status_code == 200
+    User.objects.filter(username="kari").update(is_active=False)
+    assert client.get("/lists/").status_code == 302
 
 
 def test_not_in_dns_aktiv_cannot_log_in_through_the_form(people, client, db):
@@ -129,34 +138,23 @@ def test_unknown_user(people, db):
     assert authenticate(username="nobody", password="pw") is None
 
 
-# LDAPEmailBackend overrides get_or_create_user, which django-auth-ldap stopped calling in
-# 2.0 (it calls get_or_build_user). So an email login makes a second Django user named by
-# the address, with the same groups; prod_mailadmin has such users.
-EMAIL_BUG = "LDAPEmailBackend.get_or_create_user is never called by django-auth-ldap 2+"
-
-
-def test_login_by_email_works(people, db):
-    user = authenticate(username="Ola.Nordmann@example.org", password="pw")
-    assert user is not None
-    assert groups_of(user.username) == ["dns-aktiv", "edb"]
-
-
-def test_login_by_email_today_names_the_user_by_the_address(people, db):
-    user = authenticate(username="Ola.Nordmann@example.org", password="pw")
-    assert user.username == "ola.nordmann@example.org"
-
-
-@pytest.mark.xfail(strict=True, reason=EMAIL_BUG)
 def test_login_by_email_uses_the_uid_as_username(people, db):
     user = authenticate(username="Ola.Nordmann@example.org", password="pw")
     assert user.username == "ola"
+    assert user.email == "Ola.Nordmann@example.org"
+    assert groups_of("ola") == ["dns-aktiv", "edb"]
 
 
-@pytest.mark.xfail(strict=True, reason=EMAIL_BUG)
 def test_email_and_username_login_are_the_same_user(people, db):
     by_name = authenticate(username="ola", password="pw")
     by_mail = authenticate(username="ola.nordmann@example.org", password="pw")
     assert by_name.pk == by_mail.pk
+    assert User.objects.count() == 1
+
+
+def test_email_login_finds_an_existing_user_case_insensitively(people, db):
+    existing = User.objects.create_user("Ola")
+    assert authenticate(username="ola.nordmann@example.org", password="pw").pk == existing.pk
 
 
 def test_searches_bind_anonymously_then_as_the_user(people, db):

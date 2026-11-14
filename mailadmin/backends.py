@@ -1,30 +1,27 @@
 from django_auth_ldap.backend import LDAPBackend
 
 
-class LDAPUsernameBackend(LDAPBackend):
+class ActiveOnlyMixin:
+    """Refuse inactive users, as Django's ModelBackend does. django-auth-ldap returns a user
+    whatever its is_active, which AUTH_LDAP_*_USER_FLAGS_BY_GROUP sets from dns-aktiv."""
+
+    def authenticate(self, request, username=None, password=None, **kwargs):
+        user = super().authenticate(request, username=username, password=password, **kwargs)
+        return user if user is not None and user.is_active else None
+
+    def get_user(self, user_id):
+        user = super().get_user(user_id)
+        return user if user is not None and user.is_active else None
+
+
+class LDAPUsernameBackend(ActiveOnlyMixin, LDAPBackend):
     settings_prefix = "AUTH_LDAP_U_"
 
 
-class LDAPEmailBackend(LDAPBackend):
+class LDAPEmailBackend(ActiveOnlyMixin, LDAPBackend):
     settings_prefix = "AUTH_LDAP_E_"
 
-    def get_or_create_user(self, email, ldap_user):
-        """
-        Use the PosixUser uid field as username instead of email.
-
-        This must return a (User, created) 2-tuple for the given LDAP user.
-        username is the Django-friendly username of the user. ldap_user.dn is
-        the user's DN and ldap_user.attrs contains all of their LDAP attributes.
-        """
-        model = self.get_user_model()
-        username_field = getattr(model, "USERNAME_FIELD", "username")
-
-        kwargs = {
-            username_field + "__iexact": ldap_user.attrs["uid"][0],
-            "defaults": {
-                username_field: ldap_user.attrs["uid"][0].lower(),
-                "email": email,
-            },
-        }
-
-        return model.objects.get_or_create(**kwargs)
+    def get_or_build_user(self, username, ldap_user):  # noqa: ARG002
+        """Name the Django user by the LDAP uid, not by the address the user logged in
+        with, so both ways of logging in give the same user."""
+        return super().get_or_build_user(ldap_user.attrs["uid"][0], ldap_user)
