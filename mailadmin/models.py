@@ -1,3 +1,5 @@
+import re
+
 from django.contrib.auth.models import Group
 from django.db import models
 
@@ -20,7 +22,9 @@ class OrgUnit(models.Model):
 
 class PrefixQueryset(models.QuerySet):
     def as_regex(self):
-        prefixes = self.values_list("name", flat=True)
+        """Matches an address that starts with one of the prefixes and then - or @. mxapi
+        applies it case-insensitively (source__iregex), as SourcePrefixOwner does."""
+        prefixes = [re.escape(p) for p in self.values_list("name", flat=True) if p]
         return "|".join([f"^{p}-|^{p}@" for p in prefixes])
 
 

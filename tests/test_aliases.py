@@ -113,10 +113,30 @@ def test_create_refuses_the_whole_batch_for_one_foreign_source(api_as, mxapi):
     assert len(mxapi.calls) == 0
 
 
-def test_create_prefix_match_is_case_sensitive(api_as, mxapi):
-    # mxapi matches with iregex, but the permission check does not
+def test_create_prefix_match_ignores_case_as_mxapi_does(api_as, mxapi):
+    # mxapi lists with source__iregex and stores addresses lowercased
+    mxapi.post(f"{MXAPI}/aliases/create_bulk/", json=[], status=201)
     res = api_as("kak_admin").post("/api/aliases/", [alias("KAK-list@example.org")], format="json")
-    assert res.status_code == 403
+    assert res.status_code == 200
+
+
+def test_an_empty_prefix_gives_no_addresses(mxapi, orgunits, groups):
+    # Its expression would be empty, and an empty expression matches every address
+    from django.contrib.auth.models import User
+    from rest_framework.test import APIClient
+
+    from mailadmin.models import Prefix
+
+    orgunits["empty"].admin_groups.set([groups["tekst"]])
+    Prefix.objects.create(name="", orgunit=orgunits["empty"])
+    user = User.objects.create_user("tekst_user")
+    user.groups.add(groups["tekst"])
+    c = APIClient()
+    c.force_authenticate(user)
+
+    assert c.get("/api/aliases/").json() == {"result": "No results"}
+    assert c.post("/api/aliases/", [alias("anything@example.org")], format="json").status_code == 403
+    assert c.post("/api/aliases/delete/", [alias("anything@example.org")], format="json").status_code == 403
     assert len(mxapi.calls) == 0
 
 

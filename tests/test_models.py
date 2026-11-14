@@ -1,3 +1,5 @@
+import re
+
 from mailadmin.models import OrgUnit, Prefix
 
 
@@ -12,10 +14,18 @@ def test_as_regex_of_nothing_is_empty(db):
     assert Prefix.objects.none().as_regex() == ""
 
 
-def test_as_regex_does_not_escape(db):
-    # A prefix is used as a regular expression as it stands: "k.k" also matches "kak".
+def test_as_regex_takes_a_prefix_literally(db):
     Prefix.objects.create(name="k.k", orgunit=OrgUnit.objects.create(name="X"))
-    assert Prefix.objects.as_regex() == "^k.k-|^k.k@"
+    regex = Prefix.objects.as_regex()
+    assert re.search(regex, "k.k-styret@example.org")
+    assert not re.search(regex, "kak-styret@example.org")
+
+
+def test_as_regex_skips_empty_prefixes(db):
+    ou = OrgUnit.objects.create(name="X")
+    Prefix.objects.create(name="", orgunit=ou)
+    Prefix.objects.create(name=None, orgunit=ou)
+    assert Prefix.objects.as_regex() == ""
 
 
 def test_str(db):

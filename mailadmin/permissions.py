@@ -26,11 +26,10 @@ class SourcePrefixOwner(permissions.BasePermission):
         if not serializer.is_valid():
             return True  # Skip auth if not valid data
 
-        my_prefixes = view.user_prefixes(request)
-        if not my_prefixes:
+        # An empty expression would match every address
+        regexp = view.user_prefixes(request).as_regex()
+        if not regexp:
             return False
 
-        # Prepare regular expression
-        regexp = my_prefixes.as_regex()
         # All source adresses should match the prefix regexp
-        return all(re.search(regexp, alias.get("source", "")) is not None for alias in serializer.initial_data)
+        return all(re.search(regexp, alias["source"], re.IGNORECASE) is not None for alias in serializer.validated_data)

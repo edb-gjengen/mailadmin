@@ -76,12 +76,10 @@ class AliasesView(BaseAliasesView):
     """List and create aliases from django-postfix-dovecot-api"""
 
     def get(self, request):
-        user_prefixes = self.user_prefixes(request)
-
-        # Prepare regular expression
-        regex = user_prefixes.as_regex()
-        if len(user_prefixes) == 0:
-            return Response({"result": "No results"})  # Need at least one
+        # An empty expression would list every alias in the domain
+        regex = self.user_prefixes(request).as_regex()
+        if not regex:
+            return Response({"result": "No results"})
 
         return Response(self._api.list_aliases_regex(regex))
 
