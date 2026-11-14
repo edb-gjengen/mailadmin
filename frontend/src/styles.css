@@ -1,0 +1,152 @@
+/* The lists page */
+.new-list-btn {
+  margin-bottom: 1rem;
+}
+.new-list {
+  display: none;
+  margin-bottom: 1rem;
+}
+.new-list.visible {
+  display: block;
+}
+.new-list-name {
+  padding-bottom: 5px;
+}
+.prefix-select {
+  flex: 0 0 auto;
+  width: auto;
+}
+.btn-add-list {
+  margin-top: 1rem;
+}
+
+.card-header {
+  font-weight: bold;
+}
+.icon-faded {
+  margin-right: 6px;
+  color: #ccc;
+}
+.badge-list-total {
+  float: right;
+  position: relative;
+  top: 3px;
+}
+
+.card > .table {
+  margin-bottom: 0;
+}
+.card > .table > tbody > tr > td {
+  padding: 5px;
+}
+.card > .table > tbody > tr > td:first-child {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+.del-cell {
+  text-align: right;
+  width: 54px;
+  vertical-align: middle;
+}
+.del-cell .form-check-input {
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0 8px 0 0;
+}
+
+.card > .table > tbody > tr.action-row > td,
+.card > .table > tbody > tr.action-row > td:first-child {
+  padding: 0;
+}
+.action-row a {
+  display: block;
+  padding: 10px 10px 10px 16px;
+  white-space: nowrap;
+}
+.action-row a:hover {
+  background-color: #f5f5f5;
+}
+.textarea-row td {
+  padding-right: 16px;
+}
+.textarea-row .btn-add-list {
+  margin-bottom: 10px;
+}
+
+/* Sidebar: the org unit list shows from md up */
+.search-field {
+  margin-bottom: 20px;
+}
+.orgunit-list {
+  display: none;
+  margin-bottom: 40px;
+  list-style: none;
+  padding-left: 0;
+}
+@media (min-width: 768px) {
+  .orgunit-list {
+    display: block;
+  }
+}
+.orgunit-list a {
+  display: block;
+  padding: 0.1rem 0.4rem;
+  text-decoration: none;
+}
+.orgunit-list a:hover {
+  background-color: #eee;
+}
+.orgunit-list li.active a,
+.orgunit-list li.active a:hover,
+.orgunit-list li.active a:focus {
+  color: #fff;
+  background-color: var(--bs-primary);
+}
+
+@media (max-width: 575.98px) {
+  .card-header {
+    font-size: 13px;
+  }
+  .card-header .icon-faded {
+    display: none;
+  }
+  td {
+    font-size: 13px;
+  }
+}
+
+.notification-text {
+  white-space: pre-line;
+}
+
+/* Login */
+.login-form {
+  margin: 0 auto;
+  max-width: 300px;
+}
+.login-form input[type='submit'] {
+  float: right;
+}
+
+/* Footer, as Galtinn's */
+.footer {
+  margin-top: 4rem;
+  padding-bottom: 1.5rem;
+}
+.credits {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+.credits p {
+  margin: 0;
+}
+.credits a {
+  color: inherit;
+}
+.love {
+  color: #e93d82;
+}

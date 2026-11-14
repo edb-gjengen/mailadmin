@@ -5,7 +5,6 @@ db.sqlite3
 venv/
 .idea/
 node_modules/
-.sass-cache/
 staticfiles/
 mailadmin/static/mailadmin/dist/
 __pycache__/
