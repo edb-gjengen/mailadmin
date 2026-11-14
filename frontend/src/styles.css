@@ -12,7 +12,8 @@
 .new-list-name {
   padding-bottom: 5px;
 }
-.prefix-select {
+/* Beats Bootstrap's .input-group > .form-select, which stretches it */
+.input-group > .prefix-select {
   flex: 0 0 auto;
   width: auto;
 }
@@ -60,6 +61,7 @@
 }
 .action-row a {
   display: block;
+  text-decoration: none;
   padding: 10px 10px 10px 16px;
   white-space: nowrap;
 }
@@ -73,20 +75,22 @@
   margin-bottom: 10px;
 }
 
-/* Sidebar: the org unit list shows from md up */
+/* Sidebar: the org units show from md up */
 .search-field {
   margin-bottom: 20px;
 }
-.orgunit-list {
+.orgunit-nav {
   display: none;
+}
+@media (min-width: 768px) {
+  .orgunit-nav {
+    display: block;
+  }
+}
+.orgunit-list {
   margin-bottom: 40px;
   list-style: none;
   padding-left: 0;
-}
-@media (min-width: 768px) {
-  .orgunit-list {
-    display: block;
-  }
 }
 .orgunit-list a {
   display: block;

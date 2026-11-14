@@ -11,33 +11,35 @@ export default function OrgUnitList({ query, onQuery, orgUnits, selected, onSele
         value={query}
         onChange={(e) => onQuery(e.target.value)}
       />
-      <h5>Foreninger/Utvalg</h5>
-      <ul className="nav flex-column orgunit-list">
-        <li className={clsx({ active: selected === null })}>
-          <a
-            href="/lists/"
-            onClick={(e) => {
-              e.preventDefault();
-              onSelect(null);
-            }}
-          >
-            Alle
-          </a>
-        </li>
-        {orgUnits.map((ou) => (
-          <li key={ou.id} className={clsx({ active: selected === ou.id })}>
+      <nav className="orgunit-nav" aria-label="Foreninger/Utvalg">
+        <h5>Foreninger/Utvalg</h5>
+        <ul className="nav flex-column orgunit-list">
+          <li className={clsx({ active: selected === null })}>
             <a
-              href={`/lists/?orgunit=${ou.id}`}
+              href="/lists/"
               onClick={(e) => {
                 e.preventDefault();
-                onSelect(ou.id);
+                onSelect(null);
               }}
             >
-              {ou.name}
+              Alle
             </a>
           </li>
-        ))}
-      </ul>
+          {orgUnits.map((ou) => (
+            <li key={ou.id} className={clsx({ active: selected === ou.id })}>
+              <a
+                href={`/lists/?orgunit=${ou.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelect(ou.id);
+                }}
+              >
+                {ou.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }
