@@ -8,6 +8,9 @@ from rest_framework import exceptions, status
 
 logger = logging.getLogger(__name__)
 
+# Seconds to connect to mxapi and to wait for its answer
+TIMEOUT = (5, 30)
+
 
 class DPDAPIException(exceptions.APIException):
     status_code = 503
@@ -41,15 +44,16 @@ class DjangoPostfixDovecotAPI:
         url = f"{self.base_url}{path}"
 
         try:
-            r = requests.request(  # noqa: S113
+            r = requests.request(
                 method,
                 url,
                 params=params,
                 auth=HTTPBasicAuth(self.username, self.password),
                 json=json,
                 headers=headers,
+                timeout=TIMEOUT,
             )
-        except ConnectionError as e:
+        except (ConnectionError, requests.exceptions.Timeout) as e:
             msg = f"mxapi at {url} unavailable {e!s}"
             logger.warning(msg)
             raise DPDAPIException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={"error": msg})  # noqa: B904

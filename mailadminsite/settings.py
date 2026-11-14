@@ -105,6 +105,9 @@ AUTH_LDAP_U_SERVER_URI = "ldap://localhost/"
 AUTH_LDAP_U_BIND_DN = "cn=admin,dc=neuf,dc=no"
 AUTH_LDAP_U_BIND_PASSWORD = "toor"  # noqa: S105
 
+# Without these a login waits on an unreachable LDAP server until gunicorn kills the worker
+AUTH_LDAP_U_CONNECTION_OPTIONS = {ldap.OPT_NETWORK_TIMEOUT: 5, ldap.OPT_TIMEOUT: 10}
+
 # Basic user auth
 AUTH_LDAP_U_USER_SEARCH = LDAPSearch("ou=People,dc=neuf,dc=no", ldap.SCOPE_ONELEVEL, "(uid=%(user)s)")
 # Basic groups
@@ -131,6 +134,7 @@ AUTH_LDAP_U_ALWAYS_UPDATE_USER = True
 AUTH_LDAP_E_SERVER_URI = AUTH_LDAP_U_SERVER_URI
 AUTH_LDAP_E_BIND_DN = AUTH_LDAP_U_BIND_DN
 AUTH_LDAP_E_BIND_PASSWORD = AUTH_LDAP_U_BIND_PASSWORD
+AUTH_LDAP_E_CONNECTION_OPTIONS = AUTH_LDAP_U_CONNECTION_OPTIONS
 
 AUTH_LDAP_E_USER_SEARCH = LDAPSearch("ou=People,dc=neuf,dc=no", ldap.SCOPE_ONELEVEL, "(mail=%(user)s)")
 

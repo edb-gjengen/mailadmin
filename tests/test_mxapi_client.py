@@ -65,6 +65,19 @@ def test_mxapi_unreachable_is_503(client, mxapi):
     assert e.value.detail["error"].startswith(f"mxapi at {URL}/domains/ unavailable")
 
 
+def test_requests_have_a_timeout(client, mxapi):
+    mxapi.get(f"{URL}/domains/", json=[])
+    client.list_domains()
+    assert mxapi.calls[0].request.req_kwargs["timeout"] == (5, 30)
+
+
+def test_mxapi_timeout_is_503(client, mxapi):
+    mxapi.get(f"{URL}/domains/", body=requests.exceptions.ReadTimeout("slow"))
+    with pytest.raises(DPDAPIException) as e:
+        client.list_domains()
+    assert e.value.status_code == 503
+
+
 def test_mxapi_json_error_keeps_status_and_body(client, mxapi):
     mxapi.post(f"{URL}/aliases/create_bulk/", json={"source": ["bad"]}, status=400)
     with pytest.raises(DPDAPIException) as e:

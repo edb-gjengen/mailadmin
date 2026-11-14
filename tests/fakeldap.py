@@ -63,6 +63,7 @@ class FakeDirectory:
         self.entries = {}
         self.passwords = {}
         self.binds = []
+        self.options = {}
 
     def add(self, dn, password=None, **attrs):
         self.entries[dn.lower()] = (dn, {k: [str(v) for v in vs] for k, vs in attrs.items()})
@@ -78,7 +79,7 @@ class FakeConnection:
         self.directory = directory
 
     def set_option(self, option, value):
-        pass
+        self.directory.options[option] = value
 
     def simple_bind_s(self, who="", cred=""):
         self.directory.binds.append(who)

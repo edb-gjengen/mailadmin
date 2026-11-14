@@ -183,3 +183,12 @@ def test_login_form_with_wrong_password_shows_the_form(people, client, db):
     assert res.status_code == 200
     assert res.context["form"].errors
     assert client.get("/lists/").status_code == 302
+
+
+@pytest.mark.parametrize("login", ["kari", "kari@example.org"])
+def test_ldap_has_timeouts(people, db, login):
+    import ldap
+
+    authenticate(username=login, password="pw")
+    assert people.options[ldap.OPT_NETWORK_TIMEOUT] == 5
+    assert people.options[ldap.OPT_TIMEOUT] == 10
