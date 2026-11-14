@@ -1,32 +1,50 @@
-# Installation
-```shell script
-apt-get install libldap2-dev python-dev libsasl2-dev libssl-dev ldap-utils libffi-dev
-python3 -m venv venv
-. venv/bin/activate
-pip install -r requirements.txt
-# Create or modify local_settings.py
-python manage.py migrate
+# mailadmin
+
+[lister.neuf.no](https://lister.neuf.no): where the boards of DNS's societies and committees manage
+their email lists. A list is a set of aliases in [mxapi](https://git.neuf.no/edb/django-postfix-dovecot-api),
+which postfix on lynx reads. mailadmin keeps only who may manage which lists: org units, their address
+prefixes and the LDAP groups that administer them, edited in Django's admin.
+
+Users log in with their DNS account (LDAP on pacman), by username or email address. LDAP's groups are
+mirrored on every login; `dns-aktiv` may log in, `edb` is staff and `edbadmin` superuser. A user may
+manage the lists whose address starts with a prefix of an org unit one of their groups administers,
+followed by `-` or `@`: `kak` covers `kak@` and `kak-styret@`.
+
+## Development
+
+Tools come from [mise](https://mise.jdx.dev): Python, uv, node and prek.
+
+```sh
+mise install
+uv sync
+mise run frontend-build              # or frontend-watch, beside the server
+uv run manage.py migrate
+uv run manage.py createsuperuser     # a local login; no LDAP needed
+mise run server                      # http://localhost:8000
 ```
-## LDAP
-```shell script
-docker pull osixia/openldap
-docker run -e LDAP_DOMAIN=neuf.no -e LDAP_ORGANISATION="Neuf" -e LDAP_ROOTPASS="toor" -p 389:389 -d osixia/openldap
-ldapadd -D "cn=admin,dc=neuf,dc=no" -w "toor" -f testdata.ldif
-# Verify import
-ldapsearch -x -b dc=neuf,dc=no
+
+The lists page talks to mxapi at `DPD_API_URL` (`mailadminsite/settings.py`), so run mxapi beside it or
+override it in an untracked `mailadminsite/local_settings.py`.
+
+```sh
+mise run test     # pytest (100% coverage of the app) and vitest
+mise run lint     # prek's hooks, eslint and prettier
+prek install      # the hooks on every commit
 ```
-## Django postfix dovecot
-* Get the code from https://git.neuf.no/edb/django-postfix-dovecot-api and follow the README
-* Setup a user with `python manage.py createsuperuser` in that project
-* Update the env variables `DPD_API_USERNAME` and `DPD_API_PASSWORD` in this project
-* Start the server on port 8080 `python manage.py runserver 8080`
-    
-# Development tasks
-```shell script
-python manage.py runserver
-python manage.py createsuperuser
-```
-# Deployment
-```shell script
-fab deploy
-```
+
+## Layout
+
+- `mailadmin/`: models, the API the frontend calls (`/api/`), the LDAP backends and the pages.
+- `mailadminsite/`: settings. `settings_prod.py` is the image's, from the environment.
+- `frontend/`: the lists page, React on Vite. It builds into `mailadmin/static/mailadmin/dist`.
+- `tests/`: pytest, with a fake LDAP directory (`fakeldap.py`) and mxapi faked by `responses`.
+
+## Deployment
+
+CI (`.gitea/workflows/ci.yaml`) tests every push. On master, while the repository variable `DEPLOY_LYNX`
+is `true`, it builds `git.neuf.no/edb/mailadmin:<sha>` and runs `ssh mailadmin-deploy@lynx.neuf.no <sha>`,
+which migrates and replaces the container. The stack on lynx is the `mailadmin` role in edb-infra.
+
+The image reads, besides `SECRET_KEY`, `DPD_API_PASSWORD` and `ALLOWED_HOSTS`: `DATA_DIR` (the SQLite
+database, `/data`), `DPD_API_URL`, `DPD_API_USERNAME`, `NEUF_EMAIL_DOMAIN_NAME`, `LDAP_URL` and
+`SENTRY_DSN`, the mailadmin project in Bugsink.
