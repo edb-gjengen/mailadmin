@@ -156,7 +156,8 @@ def test_create_without_prefixes_is_refused(api_as, mxapi, user):
 def test_create_refuses_a_source_outside_the_domain(api_as, mxapi):
     res = api_as("root").post("/api/aliases/", [alias("kak-list@elsewhere.org")], format="json")
     assert res.status_code == 400
-    assert res.json() == [{"source": ["source 'kak-list@elsewhere.org' is not in domain example.org"]}]
+    # DRF keys a list's errors by index; the frontend shows its own message either way
+    assert res.json() == {"0": {"source": ["source 'kak-list@elsewhere.org' is not in domain example.org"]}}
     assert len(mxapi.calls) == 0
 
 

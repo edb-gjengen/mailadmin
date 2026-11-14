@@ -2,20 +2,14 @@
 name = "mailadmin"
 version = "0.1.0"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
-    "django==4.2.*",
+    "django==5.2.*",
     "django-auth-ldap==5.*",
-    "django-bootstrap4==25.1.*",
-    "django-extensions==4.*",
-    "django-filter==25.*",
-    "djangorestframework==3.16.*",
-    "fabric==3.*",
-    "gunicorn==20.0.*",
-    "markdown==3.*",
-    "mysqlclient==2.*",
+    "djangorestframework==3.*",
     "requests==2.*",
-    "sentry-sdk==1.*",
+    "sentry-sdk==2.*",
+    "whitenoise==6.*",
 ]
 
 [dependency-groups]
@@ -24,12 +18,18 @@ dev = [
     "pytest-cov>=7.1.0",
     "pytest-django>=4.11.1",
     "responses>=0.26.3",
-    "ruff>=0.11.12",
+    "ruff>=0.17.3",
+]
+# In the image only. mysqlclient needs MySQL headers, and stays until no database is
+# copied from MySQL (the move from dreamcast's MariaDB to SQLite).
+prod = [
+    "gunicorn==27.*",
+    "mysqlclient==2.*",
 ]
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = ["ALL"]
@@ -43,7 +43,8 @@ ignore = [
   "TRY003",           # Allow long exception messages
   "E501",             # Allow long lines
   "COM812", "ISC001", # Avoid conflicting with ruff formatter
-  "RUF012"            # FIXME: Fixy fix 
+  "RUF012",           # FIXME: Fixy fix
+  "CPY001",           # No copyright notices in files
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -58,7 +59,8 @@ addopts = "--cov --cov-report=term-missing"
 
 [tool.coverage.run]
 source = ["mailadmin", "mailadminsite"]
-omit = ["*/migrations/*", "mailadminsite/wsgi.py"]
+# settings_prod runs in a subprocess in tests/test_settings_prod.py
+omit = ["*/migrations/*", "mailadminsite/wsgi.py", "mailadminsite/settings_prod.py"]
 
 [tool.coverage.report]
 fail_under = 95

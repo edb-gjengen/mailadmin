@@ -8,7 +8,7 @@ BASE_DIR = Path(__file__).parent.parent
 
 
 # Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/1.7/howto/deployment/checklist/
+# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = "g658807^w2!kzsdb_wznxo$5xpjb2x(sfoub%l_ap77@@_zt&*"  # noqa: S105
@@ -27,7 +27,6 @@ INSTALLED_APPS = (
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
-    "bootstrap4",
     "mailadmin",
 )
 
@@ -46,7 +45,7 @@ ROOT_URLCONF = "mailadminsite.urls"
 WSGI_APPLICATION = "mailadminsite.wsgi.application"
 
 # Database
-# https://docs.djangoproject.com/en/1.7/ref/settings/#databases
+# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -75,14 +74,14 @@ TEMPLATES = [
 ]
 
 # Internationalization
-# https://docs.djangoproject.com/en/1.7/topics/i18n/
+# https://docs.djangoproject.com/en/5.2/topics/i18n/
 LANGUAGE_CODE = "nb"
 TIME_ZONE = "Europe/Oslo"
 USE_I18N = True
 USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/1.7/howto/static-files/
+# https://docs.djangoproject.com/en/5.2/howto/static-files/
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR.joinpath("staticfiles")
 
@@ -125,8 +124,6 @@ AUTH_LDAP_U_USER_ATTR_MAP = {
     "last_name": "sn",
     "email": "mail",
 }
-# User profile attribute mappings
-AUTH_LDAP_U_PROFILE_ATTR_MAP = {"home_directory": "homeDirectory"}
 # Allways update the django user object on authentication.
 AUTH_LDAP_U_ALWAYS_UPDATE_USER = True
 
@@ -142,7 +139,6 @@ AUTH_LDAP_E_GROUP_TYPE = AUTH_LDAP_U_GROUP_TYPE
 AUTH_LDAP_E_MIRROR_GROUPS = AUTH_LDAP_U_MIRROR_GROUPS
 AUTH_LDAP_E_USER_FLAGS_BY_GROUP = AUTH_LDAP_U_USER_FLAGS_BY_GROUP
 AUTH_LDAP_E_USER_ATTR_MAP = AUTH_LDAP_U_USER_ATTR_MAP
-AUTH_LDAP_E_PROFILE_ATTR_MAP = AUTH_LDAP_U_PROFILE_ATTR_MAP
 AUTH_LDAP_E_ALWAYS_UPDATE_USER = AUTH_LDAP_U_ALWAYS_UPDATE_USER
 
 REST_FRAMEWORK = {
