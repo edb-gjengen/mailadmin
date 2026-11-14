@@ -150,7 +150,8 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
 }
 
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+# The tables were made with AutoField ids (migrations 0001 and 0004)
+DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 # Local settings
 with contextlib.suppress(ImportError):
