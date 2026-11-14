@@ -9,3 +9,4 @@ node_modules/
 staticfiles/
 mailadmin/static/mailadmin/dist/
 __pycache__/
+.coverage
