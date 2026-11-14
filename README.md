@@ -41,7 +41,7 @@ prek install      # the hooks on every commit
 
 ## Deployment
 
-CI (`.gitea/workflows/ci.yaml`) tests every push. On master, while the repository variable `DEPLOY_LYNX`
+CI (`.gitea/workflows/ci.yaml`) tests every push. On main, while the repository variable `DEPLOY_LYNX`
 is `true`, it builds `git.neuf.no/edb/mailadmin:<sha>` and runs `ssh mailadmin-deploy@lynx.neuf.no <sha>`,
 which migrates and replaces the container. The stack on lynx is the `mailadmin` role in edb-infra.
 

@@ -1,6 +1,6 @@
 name: CI
 
-# Tests and linters on every push and pull request. Pushes to master deploy to lynx while
+# Tests and linters on every push and pull request. Pushes to main deploy to lynx while
 # the repository variable DEPLOY_LYNX is true.
 on:
   push:
@@ -58,7 +58,7 @@ jobs:
   # kaniko: the runner has no docker socket. Its debug image has busybox but no node, so it
   # clones the tested commit itself instead of using actions/checkout.
   image:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.DEPLOY_LYNX == 'true'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_LYNX == 'true'
     runs-on: ubuntu-latest
     needs:
       - tests
@@ -88,7 +88,7 @@ jobs:
 
   # lynx's authorized_keys gives this key only mailadmin-deploy, which deploys the sha it is given
   deploy-lynx:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.DEPLOY_LYNX == 'true'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_LYNX == 'true'
     runs-on: ubuntu-latest
     needs:
       - image
