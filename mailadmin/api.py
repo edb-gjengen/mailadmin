@@ -1,4 +1,5 @@
 import logging
+import re
 
 import requests
 from django.conf import settings
@@ -10,6 +11,11 @@ logger = logging.getLogger(__name__)
 
 # Seconds to connect to mxapi and to wait for its answer
 TIMEOUT = (5, 30)
+
+# The header naming the person a change is made for, kept in mxapi's audit log. mxapi refuses a request whose name
+# doesn't match ACTOR, so a name that doesn't is left out rather than blocking the change.
+ACTOR_HEADER = "X-Acting-User"
+ACTOR = re.compile(r"[A-Za-z0-9._@+-]{1,150}")
 
 
 class DPDAPIException(exceptions.APIException):
@@ -39,8 +45,12 @@ class DjangoPostfixDovecotAPI:
         self.username = username
         self.password = password
 
-    def _request(self, method, path, params=None, json=None):
+    def _request(self, method, path, params=None, json=None, actor=None):
         headers = {"content-type": "application/json"}
+        if actor and ACTOR.fullmatch(actor):
+            headers[ACTOR_HEADER] = actor
+        elif actor:
+            logger.warning("Not naming %r to mxapi: it isn't a name mxapi accepts", actor)
         url = f"{self.base_url}{path}"
 
         try:
@@ -74,11 +84,12 @@ class DjangoPostfixDovecotAPI:
 
         return ret
 
-    def create_aliases(self, aliases):
-        return self._request("POST", "/aliases/create_bulk/", json=aliases)
+    # actor is passed per call, never kept on the client: views share one instance across requests
+    def create_aliases(self, aliases, actor=None):
+        return self._request("POST", "/aliases/create_bulk/", json=aliases, actor=actor)
 
-    def delete_aliases(self, aliases):
-        return self._request("DELETE", "/aliases/delete_bulk/", json=aliases)
+    def delete_aliases(self, aliases, actor=None):
+        return self._request("DELETE", "/aliases/delete_bulk/", json=aliases, actor=actor)
 
     def list_aliases_regex(self, regex):
         """Limit aliases by regular expression and domain name

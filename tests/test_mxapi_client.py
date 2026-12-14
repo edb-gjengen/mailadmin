@@ -48,6 +48,15 @@ def test_create_aliases(client, mxapi):
     data = [{"source": "kak-a@example.org", "destination": "b@c.no", "domain": 3}]
     assert client.create_aliases(data) == [{"id": 9}]
     assert json.loads(mxapi.calls[0].request.body) == data
+    assert "X-Acting-User" not in mxapi.calls[0].request.headers
+
+
+def test_writes_name_the_acting_user(client, mxapi):
+    mxapi.post(f"{URL}/aliases/create_bulk/", json=[], status=201)
+    mxapi.delete(f"{URL}/aliases/delete_bulk/", status=204)
+    client.create_aliases([], actor="ola")
+    client.delete_aliases([], actor="ola")
+    assert [c.request.headers["X-Acting-User"] for c in mxapi.calls] == ["ola", "ola"]
 
 
 def test_delete_aliases_with_empty_answer_returns_none(client, mxapi):
@@ -106,3 +115,9 @@ def test_unreachable_mxapi_through_the_view_is_503(api_as, mxapi):
     res = api_as("kak_admin").get("/api/aliases/")
     assert res.status_code == 503
     assert "unavailable" in res.json()["error"]
+
+
+def test_a_name_mxapi_would_refuse_is_left_out(client, mxapi):
+    mxapi.post(f"{URL}/aliases/create_bulk/", json=[], status=201)
+    client.create_aliases([], actor="jørn")
+    assert "X-Acting-User" not in mxapi.calls[0].request.headers

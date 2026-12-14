@@ -89,6 +89,7 @@ def test_create_forwards_the_aliases(api_as, mxapi):
     assert res.json() == created
     (call,) = mxapi.calls
     assert json.loads(call.request.body) == data
+    assert call.request.headers["X-Acting-User"] == "kak_admin"
 
 
 @pytest.mark.parametrize(
@@ -195,6 +196,7 @@ def test_delete_forwards_the_aliases(api_as, mxapi):
     (call,) = mxapi.calls
     assert call.request.method == "DELETE"
     assert json.loads(call.request.body) == data
+    assert call.request.headers["X-Acting-User"] == "kak_admin"
 
 
 def test_delete_passes_mxapis_partial_result_through(api_as, mxapi):

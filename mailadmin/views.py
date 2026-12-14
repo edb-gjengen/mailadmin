@@ -88,7 +88,7 @@ class AliasesView(BaseAliasesView):
         if not aliases.is_valid():
             return Response(aliases.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        return Response(self._api.create_aliases(aliases.data))
+        return Response(self._api.create_aliases(aliases.data, actor=request.user.get_username()))
 
 
 class AliasesDeleteView(BaseAliasesView):
@@ -99,7 +99,7 @@ class AliasesDeleteView(BaseAliasesView):
         if not aliases.is_valid():
             return Response(aliases.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        return Response(self._api.delete_aliases(aliases.data))
+        return Response(self._api.delete_aliases(aliases.data, actor=request.user.get_username()))
 
 
 class MyUserViewSet(viewsets.ReadOnlyModelViewSet):
